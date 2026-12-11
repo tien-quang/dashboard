@@ -1,0 +1,34 @@
+# Render Blueprint: create a Blueprint from the GitHub repository containing this file.
+# The web service runs the API and serves the built client. Use an external SQL Server such as Azure SQL.
+services:
+  - type: web
+    name: vdu-system
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm --prefix client ci --include=dev && npm --prefix client run build && npm --prefix server ci --omit=dev --omit=optional
+    startCommand: node server/src/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: DB_AUTH
+        value: sql
+      - key: DB_SERVER
+        sync: false
+      - key: DB_PORT
+        value: "1433"
+      - key: DB_NAME
+        value: VDU
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_ENCRYPT
+        value: "true"
+      - key: DB_TRUST_CERT
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES
+        value: 8h
